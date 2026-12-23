@@ -229,6 +229,9 @@ To publish an existing tag again:
 gh workflow run release-nuget.yml -R dannyhaak/TagDataTranslation -f tag=v4.0.1
 ```
 
+### Publishing the Swift package
+`release-ios.yml` builds the XCFramework, tests it in a simulator, adds it to the GitHub release and publishes the Swift package to `dannyhaak/TagDataTranslation-Swift` (commit and tag, with the deploy key in `SWIFT_REPO_DEPLOY_KEY`). `sdk/swift/Package.swift` is a template: the script fills in the version and the checksum. Never upload the XCFramework of a published version again, because its checksum would no longer match.
+
 ### Publishing to pub.dev
 `flutter-package.yml` builds the native Android and iOS engine from source, runs the Android engine in an emulator and assembles the Flutter package. It runs on every pull request, and `release-pub.yml` publishes the package it made. It also runs the Swift package and a Flutter app in an iOS simulator (`scripts/test-ios.sh`). The Android engine files stored under `sdk/flutter/` are for local development only and can be older than the source. The iOS engine is not stored, build it with `scripts/build-xcframework.sh`.
 

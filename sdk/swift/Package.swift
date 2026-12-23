@@ -34,12 +34,11 @@ let package = Package(
             name: "TagDataTranslationTests",
             dependencies: ["TagDataTranslation"]
         ),
-        // The prebuilt XCFramework -- updated on each release
+        // scripts/publish-swift-package.sh fills in the version and the checksum
         .binaryTarget(
             name: "TagDataTranslationBinary",
-            // TODO: Update URL and checksum for each release
-            url: "https://github.com/dannyhaak/TagDataTranslation/releases/download/v4.0.1/TagDataTranslation.xcframework.zip",
-            checksum: "018e762984fa39574887b795e77a11d4a4bde4cff0c6247b1552efefc1e2a2c4"
+            url: "https://github.com/dannyhaak/TagDataTranslation/releases/download/vVERSION/TagDataTranslation.xcframework.zip",
+            checksum: "CHECKSUM"
         )
     ]
 )
