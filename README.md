@@ -305,6 +305,7 @@ public string BinaryToHex(string binary)   // Convert binary string to hex
 | `TDTFieldAboveMaximum` | Numeric field above maximum value |
 | `TDTFieldOutsideCharacterSet` | Field contains invalid characters |
 | `TDTUndefinedField` | Required field is missing |
+| `TDTTimeout` | A pattern match took too long, for example on a very busy device; try again |
 | `TDTSchemeNotFound` | No matching scheme found |
 | `TDTLevelNotFound` | No matching level found |
 | `TDTOptionNotFound` | No matching option found |

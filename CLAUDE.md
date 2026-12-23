@@ -103,6 +103,7 @@ Besides the TDT 2.2 exception codes, the engine throws:
 - `TDTInvalidCheckDigit` — a GS1 key in the input has a wrong check digit (`Gs1CheckDigitValidator`)
 - `TDTInvalidSchemeDefinition` — invalid character-set regex, unknown rule function or encoding in a scheme file
 - `TDTUndefinedField` — a grammar field has no value (never silently omitted), or `dataToggle=1` without +AIDC data
+- `TDTTimeout` — a pattern match took longer than 2 seconds; the input itself may be valid
 
 ## Known Issues
 

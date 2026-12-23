@@ -247,7 +247,7 @@ namespace TagDataTranslation
             {
                 try
                 {
-                    return new Regex("^(?:" + cs + ")$", RegexOptions.Compiled, TimeSpan.FromMilliseconds(200));
+                    return RegexGuard.Create("^(?:" + cs + ")$");
                 }
                 catch (ArgumentException)
                 {
@@ -260,7 +260,7 @@ namespace TagDataTranslation
             if (regex == null)
                 throw new TDTTranslationException("TDTInvalidSchemeDefinition");
 
-            return regex.IsMatch(input);
+            return RegexGuard.IsMatch(regex, input);
         }
 
         internal static bool IsBelowMinimum(BigInteger input, string minimum)
