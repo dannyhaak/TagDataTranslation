@@ -24,8 +24,8 @@ let package = Package(
         .binaryTarget(
             name: "TagDataTranslationBinary",
             // TODO: Update URL and checksum for each release
-            url: "https://github.com/dannyhaak/TagDataTranslation/releases/download/v4.0.0/TagDataTranslation.xcframework.zip",
-            checksum: "160ec54bda6433bdf1665698075226bb546f2bf24bc239ced9f9425f3f40a756"
+            url: "https://github.com/dannyhaak/TagDataTranslation/releases/download/v4.0.1/TagDataTranslation.xcframework.zip",
+            checksum: "018e762984fa39574887b795e77a11d4a4bde4cff0c6247b1552efefc1e2a2c4"
         )
     ]
 )
