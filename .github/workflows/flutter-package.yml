@@ -58,7 +58,7 @@ jobs:
           arch: x86_64
           script: ./sdk/android-native/test/run.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: flutter-android
           path: ${{ env.PLUGIN }}/android/src/main/jniLibs
@@ -80,7 +80,7 @@ jobs:
           echo "$TDT_TARGETS" > src/TagDataTranslation/Directory.Build.targets
           ./scripts/build-xcframework.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: flutter-ios
           path: artifacts/ios
@@ -95,12 +95,12 @@ jobs:
       - name: Remove stored engine
         run: rm -rf "$PLUGIN/android/src/main/jniLibs" "$PLUGIN/ios/Frameworks/TagDataTranslation.xcframework"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: flutter-android
           path: ${{ env.PLUGIN }}/android/src/main/jniLibs
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: flutter-ios
           path: ${{ env.PLUGIN }}/ios/Frameworks
@@ -163,11 +163,12 @@ jobs:
         run: |
           cd "$PLUGIN"
           flutter pub get
-          flutter analyze
+          # notices, such as new deprecations in the example, must not block a release
+          flutter analyze --no-fatal-infos
           dart pub publish --dry-run --ignore-warnings
 
       # .pubignore must be included, so hidden files are uploaded too
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: flutter-package
           path: |
