@@ -144,7 +144,7 @@ jobs:
           flutter analyze --no-fatal-infos
           dart pub publish --dry-run --ignore-warnings 2>&1 | tee "$RUNNER_TEMP/files.txt"
           # two ios and two android engines
-          test "$(grep -cE 'lib(TagDataTranslation\.a|tagdatatranslation\.so)' "$RUNNER_TEMP/files.txt")" = 4
+          test "$(grep -cE '── lib(TagDataTranslation\.a|tagdatatranslation\.so)' "$RUNNER_TEMP/files.txt")" = 4
 
       # .pubignore must be included, so hidden files are uploaded too
       - uses: actions/upload-artifact@v6
