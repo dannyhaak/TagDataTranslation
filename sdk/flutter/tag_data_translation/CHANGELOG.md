@@ -1,3 +1,9 @@
+## 4.0.1
+
+- The native engine is now built from the same source as the package. Earlier versions, including 4.0.0, shipped the engine built for 3.0.0, so changes made since then were missing.
+- Slow or busy devices get more time for the first translation. If it still takes too long, the error code is `TDTTimeout`.
+- All engine changes since 3.0.0: https://github.com/dannyhaak/TagDataTranslation/blob/master/CHANGELOG.md
+
 ## 3.0.2
 
 - AOT-safe JSON serialization (source-generated JsonSerializerContext)

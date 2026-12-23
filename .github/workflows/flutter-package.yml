@@ -1,0 +1,174 @@
+name: Flutter package
+
+# builds the native engine from source, so the package never ships an old one
+on:
+  pull_request:
+    branches: [master]
+  workflow_call:
+    inputs:
+      version:
+        description: "Package version, without the leading v"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  PLUGIN: sdk/flutter/tag_data_translation
+  # the native projects only need net10.0, which avoids the MAUI workload
+  TDT_TARGETS: '<Project><PropertyGroup><TargetFrameworks>net10.0</TargetFrameworks></PropertyGroup></Project>'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build Android engine
+        run: |
+          echo "$TDT_TARGETS" > src/TagDataTranslation/Directory.Build.targets
+          rm -rf "$PLUGIN/android/src/main/jniLibs"
+          ./scripts/build-android-native.sh
+
+      - name: Build engine test
+        run: |
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android30-clang" \
+            -Wall -Werror -o engine_test sdk/android-native/test/engine_test.c
+
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run engine test in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          script: ./sdk/android-native/test/run.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-android
+          path: ${{ env.PLUGIN }}/android/src/main/jniLibs
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build iOS engine
+        run: |
+          echo "$TDT_TARGETS" > src/TagDataTranslation/Directory.Build.targets
+          ./scripts/build-xcframework.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-ios
+          path: artifacts/ios
+          if-no-files-found: error
+
+  package:
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Remove stored engine
+        run: rm -rf "$PLUGIN/android/src/main/jniLibs" "$PLUGIN/ios/Frameworks/TagDataTranslation.xcframework"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flutter-android
+          path: ${{ env.PLUGIN }}/android/src/main/jniLibs
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flutter-ios
+          path: ${{ env.PLUGIN }}/ios/Frameworks
+
+      - name: Set version
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          sed -i "s/^version: .*/version: ${VERSION}/" "$PLUGIN/pubspec.yaml"
+
+      # pub.dev has a 100 MB package size limit. The iOS xcframework includes both
+      # device (arm64) and simulator (arm64-simulator) slices at ~48 MB each, pushing
+      # the total over 100 MB. Remove the simulator slice before publishing.
+      - name: Reduce package size
+        run: |
+          cd sdk/flutter/tag_data_translation
+          rm -rf ios/Frameworks/TagDataTranslation.xcframework/ios-arm64-simulator
+          cat > ios/Frameworks/TagDataTranslation.xcframework/Info.plist << 'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>AvailableLibraries</key>
+            <array>
+              <dict>
+                <key>HeadersPath</key>
+                <string>Headers</string>
+                <key>LibraryIdentifier</key>
+                <string>ios-arm64</string>
+                <key>LibraryPath</key>
+                <string>TagDataTranslation.iOS.a</string>
+                <key>SupportedArchitectures</key>
+                <array><string>arm64</string></array>
+                <key>SupportedPlatform</key>
+                <string>ios</string>
+              </dict>
+            </array>
+            <key>CFBundlePackageType</key>
+            <string>XFWK</string>
+            <key>XCFrameworkFormatVersion</key>
+            <string>1.0</string>
+          </dict>
+          </plist>
+          PLIST
+
+      - name: Check that both engines are present
+        run: |
+          cd "$PLUGIN"
+          test -s android/src/main/jniLibs/arm64-v8a/libtagdatatranslation.so
+          test -s android/src/main/jniLibs/x86_64/libtagdatatranslation.so
+          test -s ios/Frameworks/TagDataTranslation.xcframework/ios-arm64/TagDataTranslation.iOS.a
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Analyze and check the package
+        run: |
+          cd "$PLUGIN"
+          flutter pub get
+          flutter analyze
+          dart pub publish --dry-run --ignore-warnings
+
+      # .pubignore must be included, so hidden files are uploaded too
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-package
+          path: |
+            ${{ env.PLUGIN }}
+            !${{ env.PLUGIN }}/**/.dart_tool/**
+          include-hidden-files: true
+          if-no-files-found: error
