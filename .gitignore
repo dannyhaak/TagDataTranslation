@@ -77,6 +77,3 @@ __pycache__/
 
 # .NET generated
 **/Properties/launchSettings.json
-
-# built by scripts/build-xcframework.sh
-sdk/flutter/tag_data_translation/ios/Frameworks/

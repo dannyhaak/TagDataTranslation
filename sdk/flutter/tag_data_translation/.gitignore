@@ -1,0 +1,3 @@
+# built by scripts/build-xcframework.sh
+# .pubignore replaces this file when the package is published
+ios/Frameworks/
