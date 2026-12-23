@@ -103,6 +103,7 @@ Besides the TDT 2.2 exception codes, the engine throws:
 - `TDTInvalidCheckDigit` — a GS1 key in the input has a wrong check digit (`Gs1CheckDigitValidator`)
 - `TDTInvalidSchemeDefinition` — invalid character-set regex, unknown rule function or encoding in a scheme file
 - `TDTUndefinedField` — a grammar field has no value (never silently omitted), or `dataToggle=1` without +AIDC data
+- `TDTTimeout` — a pattern match took longer than 2 seconds; the input itself may be valid
 
 ## Known Issues
 
@@ -219,6 +220,9 @@ cd npm && npm run build
 ```
 
 The build script auto-copies `LICENSING.md` from the repo root to `npm/LICENSE.md` (gitignored) so the license ships with every publish.
+
+### Publishing to pub.dev
+`flutter-package.yml` builds the native Android and iOS engine from source, runs the Android engine in an emulator and assembles the Flutter package. It runs on every pull request, and `release-pub.yml` publishes the package it made. The engine files stored under `sdk/flutter/` are for local development only and can be older than the source.
 
 ### Release Checklist
 - **Always update `CHANGELOG.md`** before tagging a new release. Follow [Keep a Changelog](https://keepachangelog.com/) format with Added/Changed/Fixed sections.

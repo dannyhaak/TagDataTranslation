@@ -2,6 +2,13 @@
 
 All notable changes to TagDataTranslation will be documented in this file.
 
+## [4.0.1] - 2026-12-23
+
+### Fixed
+- A pattern match may now take 2 seconds instead of 200 ms. The first match also compiles the pattern, so a slow or busy device could time out on valid input.
+- A timeout is reported as a `TDTTranslationException` with code `TDTTimeout` instead of a `RegexMatchTimeoutException`.
+- The Flutter package contains the engine of its own version. Up to and including 4.0.0 it shipped the engine built for 3.0.0.
+
 ## [4.0.0] - 2026-10-01
 
 Fixes found while reviewing the TDT 2.3 public review draft (September 2026).

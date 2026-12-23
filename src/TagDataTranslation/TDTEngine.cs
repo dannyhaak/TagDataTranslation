@@ -28,8 +28,7 @@ namespace TagDataTranslation
 
         private static Regex GetCachedRegex(string pattern)
         {
-            return _regexCache.GetOrAdd(pattern, p =>
-                new Regex(p, RegexOptions.Compiled, TimeSpan.FromMilliseconds(200)));
+            return _regexCache.GetOrAdd(pattern, RegexGuard.Create);
         }
 
         // TDT 2.2 JSON scheme data
@@ -455,7 +454,7 @@ namespace TagDataTranslation
 
                     // match against the original input (patterns expect percent-encoded chars)
                     var pattern = option.Pattern ?? "";
-                    var isMatch = GetCachedRegex(pattern).IsMatch(epcIdentifier);
+                    var isMatch = RegexGuard.IsMatch(GetCachedRegex(pattern), epcIdentifier);
                     if (isMatch)
                     {
                         inputScheme = scheme;
@@ -505,7 +504,7 @@ namespace TagDataTranslation
 
             // 4. PARSE THE INPUT VALUE TO EXTRACT VALUES FOR EACH FIELD
             var pattern2 = inputOption.Pattern ?? "";
-            Match match = GetCachedRegex(pattern2).Match(epcIdentifier);
+            Match match = RegexGuard.Match(GetCachedRegex(pattern2), epcIdentifier);
 
             if (!match.Success)
             {
