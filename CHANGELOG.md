@@ -2,7 +2,7 @@
 
 All notable changes to TagDataTranslation will be documented in this file.
 
-## [Unreleased]
+## [4.0.1] - 2026-12-23
 
 ### Fixed
 - A pattern match may now take 2 seconds instead of 200 ms. The first match also compiles the pattern, so a slow or busy device could time out on valid input.
