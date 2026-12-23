@@ -39,8 +39,11 @@ jobs:
 
       - name: Build engine test
         run: |
+          mkdir engine_test
           "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android30-clang" \
-            -Wall -Werror -o engine_test sdk/android-native/test/engine_test.c
+            -Wall -Werror -shared -fPIC -o engine_test/libengine_test.so sdk/android-native/test/engine_test.c
+          javac --release 8 -Xlint:-options -d engine_test sdk/android-native/test/EngineTest.java
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/d8" --output engine_test engine_test/EngineTest.class
 
       - name: Allow hardware acceleration for the emulator
         run: |

@@ -1,8 +1,12 @@
 /*
   Loads the native engine the way the Flutter plugin does and checks known translations.
   The +AIDC example fails on engines older than 4.0.0.
+
+  EngineTest.java starts it inside the Android runtime, because Android prepares its ICU data for apps only.
+  In a plain command-line program the engine stops with "Could not load ICU data".
 */
 #include <dlfcn.h>
+#include <jni.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
@@ -44,9 +48,9 @@ static void check_encode(const char *name, const char *input, const char *parame
     free_string(binary);
 }
 
-int main(int argc, char **argv)
+static int run(const char *path)
 {
-    void *lib = dlopen(argc > 1 ? argv[1] : "libtagdatatranslation.so", RTLD_NOW);
+    void *lib = dlopen(path, RTLD_NOW);
     if (lib == NULL)
     {
         printf("FAIL load: %s\n", dlerror());
@@ -74,4 +78,15 @@ int main(int argc, char **argv)
 
     printf("%d failed\n", failures);
     return failures != 0;
+}
+
+JNIEXPORT jint JNICALL Java_EngineTest_run(JNIEnv *env, jclass type, jstring path)
+{
+    (void)type;
+    // print directly, so nothing is lost when the engine aborts
+    setvbuf(stdout, NULL, _IONBF, 0);
+    const char *chars = (*env)->GetStringUTFChars(env, path, NULL);
+    int result = run(chars);
+    (*env)->ReleaseStringUTFChars(env, path, chars);
+    return result;
 }
