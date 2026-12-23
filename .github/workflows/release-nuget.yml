@@ -3,13 +3,27 @@ name: Release NuGet
 on:
   push:
     tags: ["v*"]
+  # publish an existing tag again, e.g. after a failed publish
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish (e.g. v4.0.0)"
+        required: true
+
+# nuget trusted publishing: authenticates with a GitHub OIDC token, no stored api key
+permissions:
+  contents: write
+  id-token: write
 
 jobs:
   publish:
     runs-on: macos-latest
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           submodules: recursive
           ssh-key: ${{ secrets.TDT_TESTS_DEPLOY_KEY }}
 
@@ -22,7 +36,7 @@ jobs:
 
       - name: Extract version from tag
         id: version
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        run: echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
 
       - name: Install MAUI workload
         run: dotnet workload install maui
@@ -33,10 +47,21 @@ jobs:
       - name: Pack
         run: dotnet pack src/TagDataTranslation/TagDataTranslation.csproj -c Release -o ./artifacts /p:Version=${{ steps.version.outputs.version }}
 
+      # the key is valid for one hour, so request it right before the push
+      - name: Get a temporary NuGet key
+        id: login
+        uses: NuGet/login@v1
+        with:
+          # the nuget.org user who created the trusted publishing policy
+          user: dannyhaak
+
       - name: Push to NuGet
-        run: dotnet nuget push ./artifacts/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push ./artifacts/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
 
       - name: Attach NuGet package to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           files: ./artifacts/*.nupkg
