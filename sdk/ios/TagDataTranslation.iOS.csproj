@@ -15,4 +15,8 @@
     <TrimmerRootAssembly Include="TagDataTranslation" />
     <ProjectReference Include="..\..\src\TagDataTranslation\TagDataTranslation.csproj" />
   </ItemGroup>
+  <!-- the static library lacks the .NET runtime, scripts/merge-ios-engine.sh adds the libraries listed here -->
+  <Target Name="WriteNativeLibraryList" AfterTargets="Publish">
+    <WriteLinesToFile File="$(PublishDir)native-libraries.txt" Lines="@(NativeLibrary->'%(FullPath)')" Overwrite="true" />
+  </Target>
 </Project>
