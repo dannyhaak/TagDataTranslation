@@ -221,6 +221,14 @@ cd npm && npm run build
 
 The build script auto-copies `LICENSING.md` from the repo root to `npm/LICENSE.md` (gitignored) so the license ships with every publish.
 
+### Publishing to NuGet
+Pushing a `v*` tag publishes the package via `.github/workflows/release-nuget.yml` using **NuGet trusted publishing** (GitHub OIDC, no stored API key). The policy on nuget.org belongs to user `dannyhaak`: repository owner `dannyhaak`, repository `TagDataTranslation`, workflow file `release-nuget.yml`, no environment.
+
+To publish an existing tag again:
+```bash
+gh workflow run release-nuget.yml -R dannyhaak/TagDataTranslation -f tag=v4.0.1
+```
+
 ### Publishing to pub.dev
 `flutter-package.yml` builds the native Android and iOS engine from source, runs the Android engine in an emulator and assembles the Flutter package. It runs on every pull request, and `release-pub.yml` publishes the package it made. The engine files stored under `sdk/flutter/` are for local development only and can be older than the source.
 
