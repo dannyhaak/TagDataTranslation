@@ -11,9 +11,3 @@ dependencies:
     sdk: flutter
   tag_data_translation:
     path: ../
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  integration_test:
-    sdk: flutter

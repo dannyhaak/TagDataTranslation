@@ -33,9 +33,26 @@ flutter)
     mkdir -p "$WORK_DIR/ios/Frameworks"
     cp -R "$XCFRAMEWORK" "$WORK_DIR/ios/Frameworks/"
     cd "$WORK_DIR/example"
-    flutter create --platforms=ios --project-name tag_data_translation_example .
+    flutter create --platforms=ios --org nl.mimasu --project-name tag_data_translation_example .
     xcrun simctl bootstatus "$SIMULATOR" -b
-    flutter test integration_test -d "$SIMULATOR"
+    # start the app directly: "flutter test" waits forever when it misses the simulator's connection message
+    APP_ID="nl.mimasu.tagDataTranslationExample"
+    flutter build ios --simulator --debug -t engine_check/main.dart
+    xcrun simctl install "$SIMULATOR" build/ios/iphonesimulator/Runner.app
+    DATA="$(xcrun simctl get_app_container "$SIMULATOR" "$APP_ID" data)"
+    xcrun simctl launch "$SIMULATOR" "$APP_ID"
+    for _ in $(seq 1 90); do
+        RESULT="$(find "$DATA" -name engine_check.txt)"
+        [ -n "$RESULT" ] && break
+        sleep 2
+    done
+    if [ -z "$RESULT" ]; then
+        echo "ERROR: the app gave no result within 3 minutes"
+        xcrun simctl spawn "$SIMULATOR" log show --last 5m --predicate 'process == "Runner"' | tail -40
+        exit 1
+    fi
+    cat "$RESULT"
+    grep -q "^RESULT passed$" "$RESULT"
     # release builds strip symbols, but dart:ffi still has to find these functions
     flutter build ios --release --no-codesign
     LIBRARY="build/ios/iphoneos/Runner.app/Frameworks/tag_data_translation.framework/tag_data_translation"
