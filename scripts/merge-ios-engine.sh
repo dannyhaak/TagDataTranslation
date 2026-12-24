@@ -36,5 +36,6 @@ if nm -u "$OBJECT" | grep -E '^_(Rh|SystemNative_|GlobalizationNative_|AppleCryp
     exit 1
 fi
 
-xcrun libtool -static -o "$OUTPUT_DIR/libTagDataTranslation.a" "$OBJECT"
-echo "Merged engine: $OUTPUT_DIR/libTagDataTranslation.a"
+# not libTagDataTranslation.a: Swift uses that name for the package itself
+xcrun libtool -static -o "$OUTPUT_DIR/libTagDataTranslationNative.a" "$OBJECT"
+echo "Merged engine: $OUTPUT_DIR/libTagDataTranslationNative.a"

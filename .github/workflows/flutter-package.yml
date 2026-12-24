@@ -128,8 +128,8 @@ jobs:
           cd "$PLUGIN"
           test -s android/src/main/jniLibs/arm64-v8a/libtagdatatranslation.so
           test -s android/src/main/jniLibs/x86_64/libtagdatatranslation.so
-          test -s ios/Frameworks/TagDataTranslation.xcframework/ios-arm64/libTagDataTranslation.a
-          test -s ios/Frameworks/TagDataTranslation.xcframework/ios-arm64-simulator/libTagDataTranslation.a
+          test -s ios/Frameworks/TagDataTranslation.xcframework/ios-arm64/libTagDataTranslationNative.a
+          test -s ios/Frameworks/TagDataTranslation.xcframework/ios-arm64-simulator/libTagDataTranslationNative.a
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -144,7 +144,7 @@ jobs:
           flutter analyze --no-fatal-infos
           dart pub publish --dry-run --ignore-warnings 2>&1 | tee "$RUNNER_TEMP/files.txt"
           # two ios and two android engines
-          test "$(grep -cE '── lib(TagDataTranslation\.a|tagdatatranslation\.so)' "$RUNNER_TEMP/files.txt")" = 4
+          test "$(grep -cE '── lib(TagDataTranslationNative\.a|tagdatatranslation\.so)' "$RUNNER_TEMP/files.txt")" = 4
 
       # .pubignore must be included, so hidden files are uploaded too
       - uses: actions/upload-artifact@v6

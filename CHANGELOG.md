@@ -2,6 +2,11 @@
 
 All notable changes to TagDataTranslation will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- iOS: the Swift package can also be built on its own with `swift build`.
+
 ## [4.0.2] - 2026-12-24
 
 ### Changed
