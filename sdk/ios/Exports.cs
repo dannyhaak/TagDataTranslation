@@ -33,29 +33,49 @@ public static class Exports
     [UnmanagedCallersOnly(EntryPoint = "tdt_try_translate")]
     public static IntPtr TryTranslate(IntPtr epcIdentifierPtr, IntPtr parameterListPtr, IntPtr outputFormatPtr)
     {
-        var epcIdentifier = Marshal.PtrToStringUTF8(epcIdentifierPtr) ?? "";
-        var parameterList = Marshal.PtrToStringUTF8(parameterListPtr) ?? "";
-        var outputFormat = Marshal.PtrToStringUTF8(outputFormatPtr) ?? "";
+        try
+        {
+            var epcIdentifier = Marshal.PtrToStringUTF8(epcIdentifierPtr) ?? "";
+            var parameterList = Marshal.PtrToStringUTF8(parameterListPtr) ?? "";
+            var outputFormat = Marshal.PtrToStringUTF8(outputFormatPtr) ?? "";
 
-        if (Engine.TryTranslate(epcIdentifier, parameterList, outputFormat, out var result, out _))
-            return Marshal.StringToCoTaskMemUTF8(result ?? "");
-        return IntPtr.Zero;
+            if (Engine.TryTranslate(epcIdentifier, parameterList, outputFormat, out var result, out _))
+                return Marshal.StringToCoTaskMemUTF8(result ?? "");
+            return IntPtr.Zero;
+        }
+        catch (Exception)
+        {
+            return IntPtr.Zero;
+        }
     }
 
     [UnmanagedCallersOnly(EntryPoint = "tdt_hex_to_binary")]
     public static IntPtr HexToBinary(IntPtr hexPtr)
     {
-        var hex = Marshal.PtrToStringUTF8(hexPtr) ?? "";
-        var result = Engine.HexToBinary(hex);
-        return Marshal.StringToCoTaskMemUTF8(result);
+        // an exception must not leave this method, it would stop the app
+        try
+        {
+            var hex = Marshal.PtrToStringUTF8(hexPtr) ?? "";
+            return Marshal.StringToCoTaskMemUTF8(Engine.HexToBinary(hex));
+        }
+        catch (Exception)
+        {
+            return IntPtr.Zero;
+        }
     }
 
     [UnmanagedCallersOnly(EntryPoint = "tdt_binary_to_hex")]
     public static IntPtr BinaryToHex(IntPtr binaryPtr)
     {
-        var binary = Marshal.PtrToStringUTF8(binaryPtr) ?? "";
-        var result = Engine.BinaryToHex(binary);
-        return Marshal.StringToCoTaskMemUTF8(result);
+        try
+        {
+            var binary = Marshal.PtrToStringUTF8(binaryPtr) ?? "";
+            return Marshal.StringToCoTaskMemUTF8(Engine.BinaryToHex(binary));
+        }
+        catch (Exception)
+        {
+            return IntPtr.Zero;
+        }
     }
 
     [UnmanagedCallersOnly(EntryPoint = "tdt_free_string")]

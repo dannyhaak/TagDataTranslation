@@ -12,11 +12,11 @@ const char* tdt_translate(const char* epcIdentifier, const char* parameterList, 
 /// Result must be freed with tdt_free_string().
 const char* tdt_try_translate(const char* epcIdentifier, const char* parameterList, const char* outputFormat);
 
-/// Convert hex string to binary string.
+/// Convert hex string to binary string. Returns NULL for invalid hex.
 /// Result must be freed with tdt_free_string().
 const char* tdt_hex_to_binary(const char* hex);
 
-/// Convert binary string to hex string.
+/// Convert binary string to hex string. Returns NULL for invalid binary.
 /// Result must be freed with tdt_free_string().
 const char* tdt_binary_to_hex(const char* binary);
 

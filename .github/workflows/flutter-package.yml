@@ -142,6 +142,7 @@ jobs:
           flutter pub get
           # notices, such as new deprecations in the example, must not block a release
           flutter analyze --no-fatal-infos
+          flutter test
           dart pub publish --dry-run --ignore-warnings 2>&1 | tee "$RUNNER_TEMP/files.txt"
           # two ios and two android engines
           test "$(grep -cE '── lib(TagDataTranslationNative\.a|tagdatatranslation\.so)' "$RUNNER_TEMP/files.txt")" = 4

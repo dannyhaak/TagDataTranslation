@@ -6,6 +6,9 @@ All notable changes to TagDataTranslation will be documented in this file.
 
 ### Fixed
 - iOS: the Swift package can also be built on its own with `swift build`.
+- Swift: invalid text in `hexToBinary` and `binaryToHex` no longer stops the app. Both functions throw an error now, so they need `try`.
+- Flutter: `binaryToHex` fills up incomplete values at the end, like the engine. It added the zeros in front, which gave a wrong hex value. Results of `translate` were not affected.
+- Flutter: `hexToBinary` and `binaryToHex` reject signs and spaces.
 
 ## [4.0.2] - 2026-12-24
 

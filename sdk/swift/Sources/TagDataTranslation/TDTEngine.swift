@@ -8,7 +8,7 @@ import TagDataTranslationC
 /// Example:
 /// ```swift
 /// let engine = TDTEngine()
-/// let binary = TDTEngine.hexToBinary("30340242201d8840009efdf7")
+/// let binary = try TDTEngine.hexToBinary("30340242201d8840009efdf7")
 /// let uri = try engine.translate(binary, to: "PURE_IDENTITY", params: "tagLength=96")
 /// ```
 public class TDTEngine {
@@ -74,16 +74,30 @@ public class TDTEngine {
     }
 
     /// Convert hexadecimal string to binary string.
-    public static func hexToBinary(_ hex: String) -> String {
-        let resultPtr = hex.withCString { tdt_hex_to_binary($0) }!
-        let result = String(cString: resultPtr)
-        tdt_free_string(resultPtr)
-        return result
+    /// - Throws: `TranslationError` if the text holds anything else than hexadecimal digits
+    public static func hexToBinary(_ hex: String) throws -> String {
+        try convert(hex, kind: "hexadecimal", allowed: "0123456789abcdefABCDEF", with: tdt_hex_to_binary)
     }
 
-    /// Convert binary string to hexadecimal string.
-    public static func binaryToHex(_ binary: String) -> String {
-        let resultPtr = binary.withCString { tdt_binary_to_hex($0) }!
+    /// Convert binary string to hexadecimal string, filled up with zeros to a multiple of 16 bits.
+    /// - Throws: `TranslationError` if the text holds anything else than zeros and ones
+    public static func binaryToHex(_ binary: String) throws -> String {
+        try convert(binary, kind: "binary", allowed: "01", with: tdt_binary_to_hex)
+    }
+
+    private static func convert(
+        _ text: String,
+        kind: String,
+        allowed: String,
+        with function: (UnsafePointer<CChar>?) -> UnsafePointer<CChar>?
+    ) throws -> String {
+        // also stops null characters, after which the engine would ignore the rest
+        if let position = text.unicodeScalars.enumerated().first(where: { !allowed.unicodeScalars.contains($0.element) })?.offset {
+            throw TranslationError.translationFailed("Invalid \(kind) character at position \(position)")
+        }
+        guard let resultPtr = text.withCString({ function($0) }) else {
+            throw TranslationError.nullResult
+        }
         let result = String(cString: resultPtr)
         tdt_free_string(resultPtr)
         return result
