@@ -1,0 +1,115 @@
+name: Kotlin package
+
+# builds and tests the package, it does not publish anything
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - .github/workflows/kotlin-package.yml
+      - scripts/build-android-native.sh
+      - sdk/android-native/**
+      - sdk/kotlin/**
+      - src/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_VERSION: 0.0.0-test
+  TDT_TARGETS: '<Project><PropertyGroup><TargetFrameworks>net10.0</TargetFrameworks></PropertyGroup></Project>'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.13
+
+      - name: Build Android engine
+        run: |
+          echo "$TDT_TARGETS" > src/TagDataTranslation/Directory.Build.targets
+          rm -rf sdk/flutter/tag_data_translation/android/src/main/jniLibs
+          ./scripts/build-android-native.sh
+
+      - name: Build the package
+        working-directory: sdk/kotlin
+        run: |
+          gradle :library:publishReleasePublicationToLocalRepository --console=plain \
+            -PpackageVersion="$PACKAGE_VERSION" \
+            -PengineDir="$GITHUB_WORKSPACE/sdk/flutter/tag_data_translation/android/src/main/jniLibs"
+
+      - name: Check the contents of the package
+        run: |
+          AAR="sdk/kotlin/build/repository/nl/mimasu/tag-data-translation/$PACKAGE_VERSION/tag-data-translation-$PACKAGE_VERSION.aar"
+          unzip -q "$AAR" -d aar
+          (cd aar/jni && find . -type f | sort) | tee files.txt
+          printf '%s\n' ./arm64-v8a/libtagdatatranslation.so ./arm64-v8a/libtdtjni.so \
+            ./x86_64/libtagdatatranslation.so ./x86_64/libtdtjni.so | diff - files.txt
+          # google play requires support for 16 KB memory pages
+          for library in aar/jni/*/*.so; do
+            readelf -lW "$library" | awk '$1 == "LOAD" { if ($NF != "0x4000") exit 1 }' || { echo "wrong alignment: $library"; exit 1; }
+          done
+
+      - name: Build an app that uses the package
+        working-directory: sdk/kotlin/consumer
+        run: gradle :app:assembleRelease --console=plain -PpackageVersion="$PACKAGE_VERSION"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: kotlin-check-app
+          path: sdk/kotlin/consumer/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: kotlin-package
+          path: sdk/kotlin/build/repository
+          if-no-files-found: error
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # oldest supported version, the version of the flutter test, and a recent one
+        api-level: [24, 30, 35]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: kotlin-check-app
+          path: app
+
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the app in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          script: ./sdk/kotlin/consumer/test.sh app/app-release.apk
