@@ -34,9 +34,9 @@ XCFRAMEWORK_PATH="$OUTPUT_DIR/TagDataTranslation.xcframework"
 rm -rf "$XCFRAMEWORK_PATH"
 
 xcodebuild -create-xcframework \
-    -library "$OUTPUT_DIR/device/libTagDataTranslation.a" \
+    -library "$OUTPUT_DIR/device/libTagDataTranslationNative.a" \
     -headers "$ROOT_DIR/sdk/swift/Sources/TagDataTranslation/include" \
-    -library "$OUTPUT_DIR/simulator/libTagDataTranslation.a" \
+    -library "$OUTPUT_DIR/simulator/libTagDataTranslationNative.a" \
     -headers "$ROOT_DIR/sdk/swift/Sources/TagDataTranslation/include" \
     -output "$XCFRAMEWORK_PATH"
 rm -rf "$OUTPUT_DIR/device" "$OUTPUT_DIR/simulator"

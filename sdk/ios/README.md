@@ -31,7 +31,7 @@ Each release updates [TagDataTranslation-Swift](https://github.com/dannyhaak/Tag
 import TagDataTranslation
 
 let engine = TDTEngine()
-let binary = TDTEngine.hexToBinary("30340242201d8840009efdf7")
+let binary = try TDTEngine.hexToBinary("30340242201d8840009efdf7")
 let uri = try engine.translate(binary, to: "PURE_IDENTITY", params: "tagLength=96")
 // urn:epc:id:sgtin:0037000.030241.10419703
 ```

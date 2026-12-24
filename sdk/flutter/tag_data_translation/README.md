@@ -64,6 +64,12 @@ try {
 | Android | arm64-v8a | Supported |
 | Android | x86_64 | Supported |
 
+The iOS engine works in the simulator on Apple silicon, not on Intel. `flutter run` needs no extra settings. `flutter build ios --simulator` also builds for Intel by default and then fails, so tell it to build for Apple silicon only:
+
+```bash
+FLUTTER_XCODE_ARCHS=arm64 flutter build ios --simulator
+```
+
 ## How it works
 
 This plugin uses dart:ffi to call a NativeAOT-compiled .NET library directly. There is no platform channel overhead -- translation calls are synchronous and fast.

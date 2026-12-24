@@ -49,6 +49,9 @@ class TDTEngine {
 
     try {
       final resultPtr = bindings.translate(epcPtr, paramsPtr, formatPtr);
+      if (resultPtr == nullptr) {
+        throw const TranslationError('Translation returned no result');
+      }
       final result = resultPtr.toDartString();
       bindings.freeString(resultPtr);
 
@@ -90,7 +93,9 @@ class TDTEngine {
   /// Convert hexadecimal string to binary string.
   ///
   /// This is a pure Dart implementation -- no native call needed.
+  /// Throws a [FormatException] for anything else than hexadecimal digits.
   static String hexToBinary(String hex) {
+    _requireOnly(hex, _notHex, 'hexadecimal');
     final buffer = StringBuffer();
     for (var i = 0; i < hex.length; i++) {
       final value = int.parse(hex[i], radix: 16);
@@ -99,17 +104,30 @@ class TDTEngine {
     return buffer.toString();
   }
 
-  /// Convert binary string to hexadecimal string.
+  /// Convert binary string to hexadecimal string, filled up with zeros at the
+  /// end to a multiple of 16 bits, like the engine does.
   ///
   /// This is a pure Dart implementation -- no native call needed.
+  /// Throws a [FormatException] for anything else than zeros and ones.
   static String binaryToHex(String binary) {
-    // pad to multiple of 4
-    final padded = binary.padLeft(((binary.length + 3) ~/ 4) * 4, '0');
+    _requireOnly(binary, _notBinary, 'binary');
+    final padded = binary.padRight(((binary.length + 15) ~/ 16) * 16, '0');
     final buffer = StringBuffer();
     for (var i = 0; i < padded.length; i += 4) {
       final nibble = int.parse(padded.substring(i, i + 4), radix: 2);
       buffer.write(nibble.toRadixString(16));
     }
     return buffer.toString();
+  }
+
+  static final _notHex = RegExp('[^0-9a-fA-F]');
+  static final _notBinary = RegExp('[^01]');
+
+  // int.parse also accepts signs and spaces, so check the text first
+  static void _requireOnly(String text, RegExp invalid, String kind) {
+    final position = text.indexOf(invalid);
+    if (position >= 0) {
+      throw FormatException('Invalid $kind character', text, position);
+    }
   }
 }
