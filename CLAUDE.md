@@ -222,7 +222,7 @@ cd npm && npm run build
 The build script auto-copies `LICENSING.md` from the repo root to `npm/LICENSE.md` (gitignored) so the license ships with every publish.
 
 ### Publishing to NuGet
-Pushing a `v*` tag publishes the package via `.github/workflows/release-nuget.yml` using **NuGet trusted publishing** (GitHub OIDC, no stored API key). The policy on nuget.org belongs to user `dannyhaak`: repository owner `dannyhaak`, repository `TagDataTranslation`, workflow file `release-nuget.yml`, no environment.
+Pushing a `v*` tag publishes the package via `.github/workflows/release-nuget.yml` using **NuGet trusted publishing** (GitHub OIDC, no stored API key). The policy on nuget.org was created by user `dannyhaak_ms`: repository owner `dannyhaak`, repository `TagDataTranslation`, workflow file `release-nuget.yml`, no environment.
 
 To publish an existing tag again:
 ```bash
