@@ -43,7 +43,7 @@ Implements the **GS1 EPC Tag Data Standard (TDS) 2.3** and **Tag Data Translatio
 | JavaScript/TypeScript | [npm](https://www.npmjs.com/package/@mimasu/tdt) | Available (3.0.0+) |
 | Python | [PyPI](https://pypi.org/project/tag-data-translation/) | Available (3.0.0+) |
 | iOS (Swift) | Swift Package Manager | Available (4.0.2+) |
-| Android (Kotlin/Java) | GitHub Packages | Available (3.0.0+) |
+| Android (Kotlin/Java) | [In preparation](sdk/kotlin/README.md) | Not released yet |
 | Flutter (Dart) | pub.dev | Available (3.0.0+) |
 
 ## Supported Schemes

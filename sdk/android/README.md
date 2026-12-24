@@ -1,36 +1,13 @@
-# TagDataTranslation Android SDK
+# TagDataTranslation for .NET for Android
 
-Native Android library for GS1 EPC Tag Data Translation, built with .NET for Android.
+A wrapper around the library for apps that are built with .NET for Android. Those apps can also use the [NuGet package](https://www.nuget.org/packages/TagDataTranslation) directly, which is simpler.
 
-## Status
-
-This project is a scaffold for the native Android SDK. It compiles the TagDataTranslation
-library into a .NET Android class library with Java-callable wrappers, making it usable
-from Kotlin and Java code.
+This project does not work in Kotlin or Java apps, because they have no .NET runtime. The package for those apps is in [`sdk/kotlin`](../kotlin/README.md).
 
 ## Building
 
 ```bash
-dotnet build TagDataTranslation.Android/TagDataTranslation.Android.csproj
-```
-
-## Maven Central
-
-The planned Maven coordinates are:
-
-```kotlin
-implementation("nl.mimasu:tag-data-translation:3.0.0")
-```
-
-## Kotlin Usage
-
-```kotlin
-import nl.mimasu.tdt.TDTEngine
-
-val engine = TDTEngine()
-val binary = engine.hexToBinary("30340242201d8840009efdf7")
-val uri = engine.translate(binary, "", "PURE_IDENTITY")
-// urn:epc:id:sgtin:0037000.030241.10419703
+dotnet build sdk/android/TagDataTranslation.Android.csproj
 ```
 
 ## License
