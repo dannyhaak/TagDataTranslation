@@ -2,13 +2,21 @@
 
 All notable changes to TagDataTranslation will be documented in this file.
 
-## [Unreleased]
+## [4.1.0] - 2026-12-24
+
+**Swift apps need a small change:** `hexToBinary` and `binaryToHex` can throw now, so add `try` to existing calls.
+
+### Added
+- A package for native Android apps, in `sdk/kotlin`. It is built and tested, but not in a registry yet.
 
 ### Fixed
 - iOS: the Swift package can also be built on its own with `swift build`.
 - Swift: invalid text in `hexToBinary` and `binaryToHex` no longer stops the app. Both functions throw an error now, so they need `try`.
 - Flutter: `binaryToHex` fills up incomplete values at the end, like the engine. It added the zeros in front, which gave a wrong hex value. Results of `translate` were not affected.
 - Flutter: `hexToBinary` and `binaryToHex` reject signs and spaces.
+
+### Removed
+- The Android package on GitHub Packages and the Android zip file of the GitHub release. They only held .NET files and did not work in Kotlin or Java apps. .NET apps for Android can use NuGet.
 
 ## [4.0.2] - 2026-12-24
 

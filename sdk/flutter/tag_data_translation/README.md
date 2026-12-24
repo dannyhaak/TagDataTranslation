@@ -14,7 +14,7 @@ GS1 EPC Tag Data Translation for Flutter. Encode and decode all EPC schemes on A
 
 ```yaml
 dependencies:
-  tag_data_translation: ^3.0.0
+  tag_data_translation: ^4.1.0
 ```
 
 ## Usage

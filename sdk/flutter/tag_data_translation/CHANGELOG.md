@@ -1,3 +1,9 @@
+## 4.1.0
+
+- `binaryToHex` fills up incomplete values at the end, like the engine. It added the zeros in front, which gave a wrong hex value. Results of `translate` were not affected.
+- `hexToBinary` and `binaryToHex` throw a `FormatException` for signs and spaces.
+- The README explains how to use `flutter build ios --simulator`.
+
 ## 4.0.2
 
 - iOS: the native library now contains the .NET runtime it needs. Apps could not be linked with the earlier versions.

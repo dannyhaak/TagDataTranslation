@@ -18,7 +18,7 @@ runtime to it and packs the result as an XCFramework, for devices and for the si
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/dannyhaak/TagDataTranslation-Swift.git", from: "4.0.2")
+    .package(url: "https://github.com/dannyhaak/TagDataTranslation-Swift.git", from: "4.1.0")
 ]
 ```
 
