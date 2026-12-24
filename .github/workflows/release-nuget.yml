@@ -53,7 +53,7 @@ jobs:
         uses: NuGet/login@v1
         with:
           # the nuget.org user who created the trusted publishing policy
-          user: dannyhaak
+          user: dannyhaak_ms
 
       - name: Push to NuGet
         env:
