@@ -37,7 +37,8 @@ flutter)
     xcrun simctl bootstatus "$SIMULATOR" -b
     # start the app directly: "flutter test" waits forever when it misses the simulator's connection message
     APP_ID="nl.mimasu.tagDataTranslationExample"
-    flutter build ios --simulator --debug -t engine_check/main.dart
+    # flutter also builds for intel simulators here, which the engine does not support
+    FLUTTER_XCODE_ARCHS=arm64 flutter build ios --simulator --debug -t engine_check/main.dart
     xcrun simctl install "$SIMULATOR" build/ios/iphonesimulator/Runner.app
     DATA="$(xcrun simctl get_app_container "$SIMULATOR" "$APP_ID" data)"
     xcrun simctl launch "$SIMULATOR" "$APP_ID"
