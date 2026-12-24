@@ -8,7 +8,7 @@ Implements the **GS1 EPC Tag Data Standard (TDS) 2.3** and **Tag Data Translatio
 [![npm](https://img.shields.io/npm/v/@mimasu/tdt)](https://www.npmjs.com/package/@mimasu/tdt)
 [![PyPI](https://img.shields.io/pypi/v/tag-data-translation)](https://pypi.org/project/tag-data-translation/)
 [![pub.dev](https://img.shields.io/pub/v/tag_data_translation)](https://pub.dev/packages/tag_data_translation)
-[![Swift](https://img.shields.io/badge/Swift_Package_Manager-compatible-orange)](https://github.com/dannyhaak/TagDataTranslation)
+[![Swift](https://img.shields.io/badge/Swift_Package_Manager-compatible-orange)](https://github.com/dannyhaak/TagDataTranslation-Swift)
 [![Android](https://img.shields.io/badge/Android-GitHub_Packages-green)](https://github.com/dannyhaak/TagDataTranslation/packages)
 [![License](https://img.shields.io/badge/license-BSL--1.1-blue)](LICENSING.md)
 
@@ -42,7 +42,7 @@ Implements the **GS1 EPC Tag Data Standard (TDS) 2.3** and **Tag Data Translatio
 | .NET MAUI (macCatalyst) | NuGet | Available (3.0.0+) |
 | JavaScript/TypeScript | [npm](https://www.npmjs.com/package/@mimasu/tdt) | Available (3.0.0+) |
 | Python | [PyPI](https://pypi.org/project/tag-data-translation/) | Available (3.0.0+) |
-| iOS (Swift) | Swift Package Manager | Available (3.0.0+) |
+| iOS (Swift) | Swift Package Manager | Available (4.0.2+) |
 | Android (Kotlin/Java) | GitHub Packages | Available (3.0.0+) |
 | Flutter (Dart) | pub.dev | Available (3.0.0+) |
 
@@ -81,7 +81,7 @@ npm install @mimasu/tdt
 pip install tag-data-translation
 
 # Swift (Package.swift)
-.package(url: "https://github.com/dannyhaak/TagDataTranslation.git", from: "3.0.0")
+.package(url: "https://github.com/dannyhaak/TagDataTranslation-Swift.git", from: "4.0.2")
 
 # Flutter
 flutter pub add tag_data_translation

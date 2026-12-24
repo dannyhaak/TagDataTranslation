@@ -3,6 +3,12 @@ name: Release iOS (SPM)
 on:
   push:
     tags: ["v*"]
+  # publish an existing tag again, e.g. after a failed publish
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish (e.g. v4.0.2)"
+        required: true
 
 permissions:
   contents: write
@@ -10,12 +16,24 @@ permissions:
 jobs:
   build-xcframework:
     runs-on: macos-latest
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
 
       - name: Extract version from tag
         id: version
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        run: echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
+
+      # a new upload would change the checksum of a published version
+      - name: Check that this version is not published yet
+        run: |
+          if git ls-remote --exit-code --tags https://github.com/dannyhaak/TagDataTranslation-Swift "refs/tags/${RELEASE_TAG#v}"; then
+            echo "::error::Swift package ${RELEASE_TAG#v} is already published"
+            exit 1
+          fi
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -28,6 +46,9 @@ jobs:
       - name: Build XCFramework
         run: ./scripts/build-xcframework.sh
 
+      - name: Test the Swift package in a simulator
+        run: ./scripts/test-ios.sh swift
+
       - name: Create release zip
         run: |
           cd artifacts/ios
@@ -36,23 +57,19 @@ jobs:
       - name: Upload XCFramework to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           files: artifacts/ios/TagDataTranslation.xcframework.zip
 
-      - name: Update Package.swift with new checksum
+      - name: Get the Swift package repository
+        uses: actions/checkout@v5
+        with:
+          repository: dannyhaak/TagDataTranslation-Swift
+          ssh-key: ${{ secrets.SWIFT_REPO_DEPLOY_KEY }}
+          path: swift-repository
+
+      - name: Publish the Swift package
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
+          git -C swift-repository config user.name "github-actions[bot]"
+          git -C swift-repository config user.email "github-actions[bot]@users.noreply.github.com"
           CHECKSUM=$(swift package compute-checksum artifacts/ios/TagDataTranslation.xcframework.zip)
-          URL="https://github.com/${{ github.repository }}/releases/download/v${VERSION}/TagDataTranslation.xcframework.zip"
-
-          sed -i '' "s|url: \".*xcframework.zip\"|url: \"${URL}\"|" sdk/swift/Package.swift
-          sed -i '' "s|checksum: \".*\"|checksum: \"${CHECKSUM}\"|" sdk/swift/Package.swift
-
-      - name: Commit updated Package.swift
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin master
-          git checkout -B master origin/master
-          git add sdk/swift/Package.swift
-          git commit -m "chore: update Package.swift checksum for v${{ steps.version.outputs.version }}"
-          git push origin master
+          ./scripts/publish-swift-package.sh "${{ steps.version.outputs.version }}" "$CHECKSUM" swift-repository

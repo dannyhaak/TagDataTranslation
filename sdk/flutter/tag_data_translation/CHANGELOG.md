@@ -1,3 +1,8 @@
+## 4.0.2
+
+- iOS: the native library now contains the .NET runtime it needs. Apps could not be linked with the earlier versions.
+- iOS: works in the simulator on Apple silicon.
+
 ## 4.0.1
 
 - The native engine is now built from the same source as the package. Earlier versions, including 4.0.0, shipped the engine built for 3.0.0, so changes made since then were missing.

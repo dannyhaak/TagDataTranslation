@@ -2,7 +2,10 @@
 
 All notable changes to TagDataTranslation will be documented in this file.
 
-## [Unreleased]
+## [4.0.2] - 2026-12-24
+
+### Changed
+- The Swift package has its own repository: https://github.com/dannyhaak/TagDataTranslation-Swift. It could not be installed from this repository.
 
 ### Fixed
 - iOS: the library now contains the .NET runtime it needs. Apps could not be linked with the earlier versions.

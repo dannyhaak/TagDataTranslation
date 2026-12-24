@@ -2,11 +2,10 @@
 
 Native iOS framework for GS1 EPC Tag Data Translation, built with .NET NativeAOT.
 
-## Status
+## How it works
 
-This project is a scaffold for the native iOS SDK. It compiles the TagDataTranslation
-library to a native static library via NativeAOT, producing C-callable symbols that
-are wrapped by a Swift API.
+This project compiles the TagDataTranslation library to native code with NativeAOT. The build script adds the .NET
+runtime to it and packs the result as an XCFramework, for devices and for the simulator. The Swift API is in `sdk/swift`.
 
 ## Building
 
@@ -19,15 +18,12 @@ are wrapped by a Swift API.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/dannyhaak/TagDataTranslation.git", from: "3.0.0")
+    .package(url: "https://github.com/dannyhaak/TagDataTranslation-Swift.git", from: "4.0.2")
 ]
 ```
 
-## CocoaPods
-
-```ruby
-pod 'TagDataTranslation', '~> 3.0'
-```
+Each release updates [TagDataTranslation-Swift](https://github.com/dannyhaak/TagDataTranslation-Swift) with
+`scripts/publish-swift-package.sh`.
 
 ## Swift Usage
 
@@ -36,7 +32,7 @@ import TagDataTranslation
 
 let engine = TDTEngine()
 let binary = TDTEngine.hexToBinary("30340242201d8840009efdf7")
-let uri = try engine.translate(binary, to: "PURE_IDENTITY")
+let uri = try engine.translate(binary, to: "PURE_IDENTITY", params: "tagLength=96")
 // urn:epc:id:sgtin:0037000.030241.10419703
 ```
 
