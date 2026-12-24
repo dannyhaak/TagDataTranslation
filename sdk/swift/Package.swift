@@ -4,8 +4,7 @@ import PackageDescription
 let package = Package(
     name: "TagDataTranslation",
     platforms: [
-        .iOS(.v15),
-        .macCatalyst(.v15)
+        .iOS(.v15)
     ],
     products: [
         .library(
@@ -18,7 +17,22 @@ let package = Package(
             name: "TagDataTranslation",
             dependencies: ["TagDataTranslationBinary"],
             path: "Sources/TagDataTranslation",
-            exclude: ["include"]
+            exclude: ["include"],
+            linkerSettings: [
+                .linkedLibrary("c++"),
+                .linkedLibrary("icucore"),
+                .linkedLibrary("z"),
+                .linkedFramework("CoreFoundation"),
+                .linkedFramework("CryptoKit"),
+                .linkedFramework("Foundation"),
+                .linkedFramework("GSS"),
+                .linkedFramework("Network"),
+                .linkedFramework("Security")
+            ]
+        ),
+        .testTarget(
+            name: "TagDataTranslationTests",
+            dependencies: ["TagDataTranslation"]
         ),
         // The prebuilt XCFramework -- updated on each release
         .binaryTarget(

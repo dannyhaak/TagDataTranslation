@@ -2,6 +2,16 @@
 
 All notable changes to TagDataTranslation will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- iOS: the library now contains the .NET runtime it needs. Apps could not be linked with the earlier versions.
+- iOS: the Swift code imports the engine functions it uses.
+- Flutter: the package works in the iOS simulator on Apple silicon.
+
+### Removed
+- Mac Catalyst from the Swift package. There never was a Mac Catalyst version of the engine.
+
 ## [4.0.1] - 2026-12-23
 
 ### Fixed

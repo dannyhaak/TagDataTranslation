@@ -1,4 +1,5 @@
 import Foundation
+import TagDataTranslationC
 
 /// GS1 EPC Tag Data Translation engine.
 ///

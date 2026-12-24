@@ -24,16 +24,22 @@ echo "=== Building TagDataTranslation for iOS Simulator arm64 ==="
 dotnet publish "$IOS_PROJECT" -c Release -r iossimulator-arm64
 
 echo ""
+echo "=== Adding the .NET runtime ==="
+"$SCRIPT_DIR/merge-ios-engine.sh" "$PUBLISH_BASE/ios-arm64/publish" ios iphoneos "$OUTPUT_DIR/device"
+"$SCRIPT_DIR/merge-ios-engine.sh" "$PUBLISH_BASE/iossimulator-arm64/publish" ios-simulator iphonesimulator "$OUTPUT_DIR/simulator"
+
+echo ""
 echo "=== Creating XCFramework ==="
 XCFRAMEWORK_PATH="$OUTPUT_DIR/TagDataTranslation.xcframework"
 rm -rf "$XCFRAMEWORK_PATH"
 
 xcodebuild -create-xcframework \
-    -library "$PUBLISH_BASE/ios-arm64/publish/TagDataTranslation.iOS.a" \
+    -library "$OUTPUT_DIR/device/libTagDataTranslation.a" \
     -headers "$ROOT_DIR/sdk/swift/Sources/TagDataTranslation/include" \
-    -library "$PUBLISH_BASE/iossimulator-arm64/publish/TagDataTranslation.iOS.a" \
+    -library "$OUTPUT_DIR/simulator/libTagDataTranslation.a" \
     -headers "$ROOT_DIR/sdk/swift/Sources/TagDataTranslation/include" \
     -output "$XCFRAMEWORK_PATH"
+rm -rf "$OUTPUT_DIR/device" "$OUTPUT_DIR/simulator"
 
 echo ""
 echo "=== XCFramework created ==="
