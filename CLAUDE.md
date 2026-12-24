@@ -235,6 +235,9 @@ gh workflow run release-nuget.yml -R dannyhaak/TagDataTranslation -f tag=v4.0.1
 ### Publishing to pub.dev
 `flutter-package.yml` builds the native Android and iOS engine from source, runs the Android engine in an emulator and assembles the Flutter package. It runs on every pull request, and `release-pub.yml` publishes the package it made. It also runs the Swift package and a Flutter app in an iOS simulator (`scripts/test-ios.sh`). The Android engine files stored under `sdk/flutter/` are for local development only and can be older than the source. The iOS engine is not stored, build it with `scripts/build-xcframework.sh`.
 
+### Kotlin package
+`kotlin-package.yml` builds `sdk/kotlin` and runs an app that uses it in three Android emulators. It does not publish anything yet; the plan is Maven Central.
+
 ### Release Checklist
 - **Always update `CHANGELOG.md`** before tagging a new release. Follow [Keep a Changelog](https://keepachangelog.com/) format with Added/Changed/Fixed sections.
 
